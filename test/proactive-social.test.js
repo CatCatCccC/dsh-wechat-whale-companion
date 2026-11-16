@@ -13,8 +13,35 @@ import { planProactiveTick } from '../lib/modules/proactive.js'
 
 describe('proactive social engine', () => {
   it('detects open threads from owner deferrals', () => {
-    assert.ok(detectOpenThread([], '我晚点再说'))
-    assert.equal(detectOpenThread([], '哈哈'), '')
+    const now = Date.now()
+    assert.ok(
+      detectOpenThread([], '我晚点再说', { now, lastOwnerAt: now - 10 * 60 * 1000 }),
+    )
+    assert.equal(detectOpenThread([], '哈哈', { now, lastOwnerAt: now }), '')
+  })
+
+  it('expires stale open threads after TTL', () => {
+    const now = Date.parse('2026-11-09T00:46:00.000Z') // 08:46 CST
+    const lastNight = now - 9 * 3600 * 1000
+    assert.equal(
+      detectOpenThread(
+        [{ at: lastNight, owner: '等下就睡', assistant: '嗯' }],
+        '是呢',
+        { now, lastOwnerAt: now - 60_000 },
+      ),
+      '',
+    )
+    assert.equal(
+      detectOpenThread([], '等下就睡', { now, lastOwnerAt: lastNight }),
+      '',
+    )
+    assert.ok(
+      detectOpenThread(
+        [{ at: now - 30 * 60 * 1000, owner: '等下再说', assistant: '行' }],
+        '嗯',
+        { now, lastOwnerAt: now - 5 * 60 * 1000 },
+      ),
+    )
   })
 
   it('scores continue_thread / promise over hydrate', () => {

@@ -375,7 +375,7 @@ describe('dsh-wechat session observation', () => {
     })
     await new Promise((r) => setTimeout(r, 120))
     assert.equal(autoCalls, 1)
-    assert.ok(sent.some((t) => /到点喊你|记下了/.test(t)))
+    assert.ok(sent.some((t) => /到点喊你/.test(t)))
     handle.dispose()
   })
 })

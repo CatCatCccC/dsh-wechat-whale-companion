@@ -1,5 +1,13 @@
 # DEVLOG
 
+## 0.2.72
+
+- Open-thread TTL 6h: stale「等下/晚点…」hooks expire so overnight sleep deferrals cannot keep `continue_thread`-nagging in the morning.
+
+## 0.2.71
+
+- Proactive/alarm `speak()` mirrors into chat-journal + 【刚主动发过】 prompt nudge so the next owner turn can continue the ping (DSH session history still has no append API).
+
 ## 0.2.70
 
 - Tiered draft: material motives LLM-only (+1 retry, skip on fail); miss/soft soft-neutral fallback; learn bank ask; half-sentence pool; alarm hardFallback must fire; diary LLM retry without burning the day (`pendingDay` tick retry).

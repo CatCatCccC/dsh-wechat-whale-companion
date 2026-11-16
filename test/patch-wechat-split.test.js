@@ -61,5 +61,12 @@ export class WeChatDSHBridge {
       ['u1', '一'],
       ['u1', '二'],
     ])
+
+    b.sent = []
+    await b.sendReply('u1', '这句话稳')
+    assert.deepEqual(b.sent, [['u1', '嗯']])
+    b.sent = []
+    await b.sendReply('u1', '行啊||你去，我跟')
+    assert.deepEqual(b.sent, [['u1', '行啊']])
   })
 })
