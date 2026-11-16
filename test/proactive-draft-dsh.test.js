@@ -168,8 +168,8 @@ describe('proactive draft via DSH llm', () => {
     assert.match(r.line, /到点了/)
   })
 
-  it('critic still rejects preachy llm output', () => {
-    assert.equal(criticDraft('记得喝水啦').ok, false)
+  it('critic allows care nudge output', () => {
+    assert.equal(criticDraft('记得喝水啦').ok, true)
   })
 
   it('buildDraftPrompt feeds weather as material for AI', () => {

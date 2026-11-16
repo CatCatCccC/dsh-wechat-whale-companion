@@ -57,7 +57,7 @@ describe('host integration', () => {
       persona: {
         snapshot: () => ({ mood: 60 }),
         moodLine: () =>
-          '【此刻】心情还行，精力一般，关系熟人，醒。刚才：被夸了有点飘，别得意太久',
+          '【此刻】心情还行，精力一般，关系熟人，醒。刚才：被夸了，有点开心',
       },
       wechatSessions: {
         has: (id) => id === 'session-wechat',

@@ -73,8 +73,9 @@ describe('proactive social engine', () => {
     assert.equal(reason, 'no_motive')
   })
 
-  it('critic rejects preachy care scripts', () => {
-    assert.equal(criticDraft('记得喝水哦').ok, false)
+  it('critic allows care nudges, rejects flat 怎么了', () => {
+    assert.equal(criticDraft('记得喝水哦').ok, true)
+    assert.equal(criticDraft('你怎么了').ok, false)
     assert.equal(criticDraft('喂').ok, true)
   })
 
