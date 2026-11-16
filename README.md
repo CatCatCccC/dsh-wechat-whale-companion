@@ -57,7 +57,7 @@ dsh-wechat-whale-companion/
 └── scripts/                  # 维护脚本，如 export-meme-indexes
 ```
 
-人设主干：`WHALE-PERSONA-LIVE.md` 始终为唯一底稿；心情只通过 `【此刻】语气` 连续调软硬（不再整篇切换甜宠版）。`STYLE.md` / 行为规则保留本通道 `wx_*` 工具约束。
+人设主干：`WHALE-PERSONA-SWEET.md`（默认甜宠）为唯一底稿；心情只通过 `【此刻】语气` 连续调软硬。`STYLE.md` / 行为规则保留本通道 `wx_*` 工具约束。
 
 | 路径 | 进 npm 包？ | 说明 |
 | --- | --- | --- |

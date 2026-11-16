@@ -19,16 +19,15 @@ describe('mood words', () => {
     assert.equal(affinityWord(90), '很亲')
   })
 
-  it('moodTone is continuous soft/hard, not a persona swap', () => {
-    assert.match(moodTone(80), /软一点/)
-    assert.match(moodTone(60), /略软/)
-    assert.match(moodTone(40), /别硬甜/)
-    assert.match(moodTone(20), /闷闷的/)
-    assert.doesNotMatch(moodTone(80), /甜宠版|活人版/)
-    assert.doesNotMatch(moodTone(20), /甜宠版|活人版/)
+  it('moodTone stays on sweet base', () => {
+    assert.match(moodTone(80), /黏一点|软一点/)
+    assert.match(moodTone(60), /甜宠/)
+    assert.match(moodTone(40), /别突然变冷嘲/)
+    assert.match(moodTone(20), /甜宠/)
+    assert.doesNotMatch(moodTone(80), /损友版|活人版|甜宠版/)
   })
 
-  it('formats low mood with tone, no mode swap', () => {
+  it('formats low mood with quiet sweet tone', () => {
     const line = formatMoodLine({
       mood: 20,
       energy: 50,
@@ -48,7 +47,7 @@ describe('mood words', () => {
     assert.doesNotMatch(line, /本轮模式|甜宠版|活人版|涩涩版/)
   })
 
-  it('formats happy with soft tone, still no second persona', () => {
+  it('formats happy with clingy sweet tone', () => {
     const line = formatMoodLine({
       mood: 80,
       energy: 80,
@@ -58,7 +57,7 @@ describe('mood words', () => {
     })
     assert.match(line, /偏开心/)
     assert.match(line, /羁绊/)
-    assert.match(line, /语气：.*软一点/)
+    assert.match(line, /语气：/)
     assert.doesNotMatch(line, /刚才：/)
     assert.doesNotMatch(line, /本轮模式|甜宠版|活人版/)
   })

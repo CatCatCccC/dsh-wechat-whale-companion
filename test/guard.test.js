@@ -42,17 +42,58 @@ describe('guard', () => {
   })
 
   it('scrubs weight-talk stock phrases', () => {
-    const r = cleanOutbound('这句话稳')
-    assert.equal(r.drop, false)
-    assert.equal(r.text, '嗯')
-    const r2 = cleanOutbound('行，记下了')
-    assert.equal(r2.text, '嗯')
-    const r3 = cleanOutbound('行啊 你去，我跟')
-    assert.equal(r3.text, '行啊')
-    assert.equal(cleanOutbound('稳').text, '嗯')
-    assert.equal(cleanOutbound('认你').text, '嗯')
-    assert.equal(cleanOutbound('我记住了').text, '嗯')
-    assert.equal(cleanOutbound('睡吧，我守着').text, '嗯')
+    const kill = [
+      '这句话稳',
+      '比之前的都重',
+      '我记下了',
+      '我记得了',
+      '我记住了',
+      '这个账我记住了',
+      '比之前的都轻',
+      '睡吧，我守着',
+      '你去，我跟',
+      '问别人还是问自己',
+      '这句话接的漂亮',
+      '行，我认',
+      '这句话我不接',
+      '这话比那话沉',
+      '没接你的那句',
+      '比之前的都强',
+      '他记得这事',
+      '这话我留着',
+      '很平',
+      '稳',
+      '我不拦',
+      '我跟',
+      '回去睡',
+      '你这句话我记着',
+      '认你',
+      '我不催你',
+      '这话是ta告诉你的，还是你自己想明白的',
+      '认下来',
+      '声音没抖，但比刚才稳',
+      '比刚才轻',
+      '比刚才重',
+      '比刚才平',
+      '很直',
+      '这话我记下了',
+      '这话我收下了',
+      '说的比谁都响',
+      '认这个',
+      '收不回去',
+      '认得实',
+      '他就是认了',
+      '你自己掂量',
+      '没接你那句啊',
+      '不催',
+      '你掂量',
+      '行，记下了',
+    ]
+    for (const p of kill) {
+      assert.equal(cleanOutbound(p).text, '嗯', p)
+    }
+    assert.equal(cleanOutbound('行啊 你去，我跟').text, '行啊')
+    assert.equal(cleanOutbound('我认真的').text, '我认真的')
     assert.equal(cleanOutbound('好的已记住了').text, '好的')
     assert.equal(cleanOutbound('帮你记好了').text, '嗯')
   })
