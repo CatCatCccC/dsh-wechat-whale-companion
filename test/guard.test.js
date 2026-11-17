@@ -97,4 +97,10 @@ describe('guard', () => {
     assert.equal(cleanOutbound('好的已记住了').text, '好的')
     assert.equal(cleanOutbound('帮你记好了').text, '嗯')
   })
+
+  it('scrubs empty companion comfort', () => {
+    assert.equal(cleanOutbound('那你就歇着 我不吵你').text, '那你就歇着')
+    assert.equal(cleanOutbound('不知道就先不管 反正我在这儿').text, '嗯')
+    assert.equal(cleanOutbound('累就歇一下').text, '累就歇一下')
+  })
 })
