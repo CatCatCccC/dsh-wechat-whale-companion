@@ -103,4 +103,11 @@ describe('guard', () => {
     assert.equal(cleanOutbound('不知道就先不管 反正我在这儿').text, '嗯')
     assert.equal(cleanOutbound('累就歇一下').text, '累就歇一下')
   })
+
+  it('scrubs meta 接住 / 一出来', () => {
+    assert.equal(cleanOutbound('你这两字一出来 我都不知道怎么接了').text, '嗯')
+    assert.equal(cleanOutbound('这话我接住了').text, '嗯')
+    assert.equal(cleanOutbound('嗯那行').text, '嗯那行')
+    assert.doesNotMatch(cleanOutbound('歇会儿吧 别硬撑').text, /接住|一出来/)
+  })
 })
