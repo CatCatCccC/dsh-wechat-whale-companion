@@ -1,17 +1,30 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { ensureAgenda, agendaAllows, bumpAgendaUsed } from '../lib/core/proactive-agenda.js'
-import { criticDraft, fallbackLine, templateLine } from '../lib/core/proactive-draft.js'
+import { criticDraft, softNeutralLine } from '../lib/core/proactive-draft.js'
 import { pickMotive, scoreMotives } from '../lib/core/proactive-motive.js'
 import {
   applyFeedback,
   classifyOwnerReply,
   normalizePolicy,
 } from '../lib/core/social-policy.js'
-import { buildWorldState, detectOpenThread } from '../lib/core/proactive-world.js'
+import {
+  buildWorldState,
+  detectOpenThread,
+  pickUpcomingPromise,
+  PROMISE_SOFT_HANDOFF_MS,
+} from '../lib/core/proactive-world.js'
 import { planProactiveTick } from '../lib/modules/proactive.js'
 
 describe('proactive social engine', () => {
+  it('hands near-due promises to hard alarm instead of soft', () => {
+    const now = Date.now()
+    const near = { text: '五点半打卡', dueAt: now + 10 * 60 * 1000 }
+    const soon = { text: '八点喊我', dueAt: now + PROMISE_SOFT_HANDOFF_MS + 5 * 60 * 1000 }
+    assert.equal(pickUpcomingPromise([near], now), null)
+    assert.equal(pickUpcomingPromise([near, soon], now)?.text, '八点喊我')
+  })
+
   it('detects open threads from owner deferrals', () => {
     const now = Date.now()
     assert.ok(
@@ -79,11 +92,10 @@ describe('proactive social engine', () => {
     assert.equal(criticDraft('喂').ok, true)
   })
 
-  it('templates avoid empty hooks crashing', () => {
-    const line = templateLine('miss', { openThread: '', memoryHook: '' })
+  it('softNeutralLine avoids lastword clash', () => {
+    const line = softNeutralLine({ lastword: '喂', recent: [], random: () => 0 })
     assert.ok(line.length >= 1)
-    const fb = fallbackLine('soft', { memoryHook: '喜欢猫' }, { lastword: '想你了，就一句' })
-    assert.ok(fb.line)
+    assert.notEqual(line, '喂')
   })
 
   it('agenda caps non-promise motives', () => {

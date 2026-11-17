@@ -5,7 +5,6 @@ import {
   criticDraft,
   draftProactiveLine,
   draftWithDshLlm,
-  prefixChatter,
   resolveDshModel,
 } from '../lib/core/proactive-draft.js'
 
@@ -88,14 +87,6 @@ describe('proactive draft via DSH llm', () => {
     })
     assert.equal(noTic.source, 'dsh-llm')
     assert.equal(noTic.line, '还在吗')
-  })
-
-  it('prefixChatter skips learn_owner', () => {
-    const ask = '你怕冷还是怕热呀'
-    assert.equal(
-      prefixChatter(ask, 'learn_owner', { proactiveChatter: true }, { random: () => 0.01 }),
-      ask,
-    )
   })
 
   it('miss uses soft fallback when llm missing; material skips', async () => {

@@ -37,6 +37,27 @@ describe('fish memory store', () => {
     assert.match(active[0].text, /一米七二/)
   })
 
+  it('diary day factKey supersedes rewrite', () => {
+    let items = []
+    let r = remember(items, {
+      text: '旧日记',
+      kind: 'fact',
+      factKey: 'diary.2026-11-04',
+      tags: ['diary'],
+    })
+    items = r.items
+    r = remember(items, {
+      text: '新日记正文',
+      kind: 'fact',
+      factKey: 'diary.2026-11-04',
+      tags: ['diary', 'daily'],
+    })
+    items = r.items
+    const active = items.filter((i) => i.factKey === 'diary.2026-11-04' && !i.superseded)
+    assert.equal(active.length, 1)
+    assert.match(active[0].text, /新日记/)
+  })
+
   it('factKey forces kind=fact even if draft says event', () => {
     let items = []
     let r = remember(items, {

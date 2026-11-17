@@ -15,7 +15,7 @@ import {
 import { ensureShareLog } from '../lib/core/share-log.js'
 import { normalizeOwnerProfile } from '../lib/core/owner-profile.js'
 import { scoreMotives } from '../lib/core/proactive-motive.js'
-import { templateLine, buildDraftPrompt } from '../lib/core/proactive-draft.js'
+import { buildDraftPrompt } from '../lib/core/proactive-draft.js'
 
 describe('milestones chatter theater', () => {
   it('detects goodnight and rejects tech false positives', () => {
@@ -61,21 +61,7 @@ describe('milestones chatter theater', () => {
     assert.match(cal.id, /^ms-/)
   })
 
-  it('chatter can prefix non-learn motives; learn stays bank ask', () => {
-    const ask = '你怕冷还是怕热呀'
-    const learn = templateLine(
-      'learn_owner',
-      { shareLearn: { ask }, proactiveChatter: true },
-      { random: () => 0.01, proactiveChatter: true },
-    )
-    assert.equal(learn, ask)
-
-    const miss = templateLine(
-      'miss',
-      { proactiveChatter: true },
-      { random: () => 0.01, proactiveChatter: true },
-    )
-    assert.ok(miss)
+  it('draft prompt still hints 口癖 when chatter on', () => {
     const { user } = buildDraftPrompt('miss', {
       proactiveChatter: true,
       dayPart: 'night',

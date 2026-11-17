@@ -16,7 +16,6 @@ import {
 import { weatherSignal, resolveCoords } from '../lib/core/weather.js'
 import { filterHotTitle } from '../lib/core/share-external.js'
 import { exportAllNotes } from '../lib/core/notes-export.js'
-import { craftDailyEntry } from '../lib/core/auto-diary.js'
 import { scoreMotives } from '../lib/core/proactive-motive.js'
 import { applyShare } from '../lib/modules/share.js'
 import { StateStore } from '../lib/core/state.js'
@@ -262,13 +261,4 @@ describe('share layer', () => {
     assert.match(fs.readFileSync(path.join(dir, 'diary.md'), 'utf8'), /测试日记/)
   })
 
-  it('diary craft includes share hooks', () => {
-    const text = craftDailyEntry({
-      day: '2099-01-01',
-      turns: [],
-      moodWord: '还行',
-      shareHooks: ['问了怕冷', '周六了'],
-    })
-    assert.match(text, /问了怕冷/)
-  })
 })

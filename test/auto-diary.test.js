@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   buildDiaryPrompt,
-  craftDailyEntry,
   detectOwnerSleepAt,
   draftDiaryWithLlm,
   ensureSleepMention,
   filterTurnsForDay,
   formatDayTranscript,
   isOwnerSleepText,
+  loadDiaryPersonaClip,
   parseWriteAt,
   shanghaiDay,
   shouldWriteDaily,
@@ -23,12 +23,12 @@ describe('daily diary', () => {
   it('detects owner goodnight text', () => {
     assert.equal(isOwnerSleepText('晚安'), true)
     assert.equal(isOwnerSleepText('我睡了哦'), true)
+    assert.equal(isOwnerSleepText('晚安啦 明天继续聊 先睡了'), true)
     assert.equal(isOwnerSleepText('不睡'), false)
     assert.equal(isOwnerSleepText('明天再说'), false)
   })
 
   it('gates once per day after writeAt; goodnight ignores clock', () => {
-    // Construct a UTC instant that is 22:05 in Asia/Shanghai (UTC+8) on 2026-10-30
     const at2205 = Date.parse('2026-10-30T14:05:00.000Z')
     const day = shanghaiDay(at2205, 'Asia/Shanghai')
     assert.equal(day, '2026-10-30')
@@ -75,71 +75,22 @@ describe('daily diary', () => {
     )
   })
 
-  it('filters turns for the day and crafts summary', () => {
+  it('filters turns for the day', () => {
     const day = '2026-10-30'
     const turns = [
       { at: Date.parse('2026-10-30T04:00:00.000Z'), owner: '今天好累', assistant: '靠一下' },
       { at: Date.parse('2026-10-29T04:00:00.000Z'), owner: '昨天的', assistant: '嗯' },
     ]
-    const today = filterTurnsForDay(turns, day, 'Asia/Shanghai')
-    assert.equal(today.length, 1)
-    const text = craftDailyEntry({
-      day,
-      turns: today,
-      moodWord: '还行',
-      affinityWord: '挺熟',
-    })
-    assert.match(text, /2026-10-30/)
-    assert.match(text, /今天好累/)
-    assert.match(text, /1 轮/)
-    assert.match(text, /跟主人挺熟/)
-    assert.match(text, /黏着主人/)
-    assert.doesNotMatch(text, /跟他|黏着他/)
+    assert.equal(filterTurnsForDay(turns, day, 'Asia/Shanghai').length, 1)
   })
 
-  it('writes a lonely day when no turns', () => {
-    const text = craftDailyEntry({ day: '2026-10-30', turns: [], moodWord: '偏低落' })
-    assert.match(text, /没跟主人说话/)
-    assert.match(text, /希望主人明天还来/)
-  })
-
-  it('keeps more owner lines and drops tool noise', () => {
-    const text = craftDailyEntry({
-      day: '2026-11-04',
-      turns: [
-        { owner: '你好呀小鱼', assistant: '嗯' },
-        { owner: '回一句带 || 的试试', assistant: 'a||b' },
-        { owner: '要亲亲才能起床', assistant: '哼' },
-        { owner: '起床了已经', assistant: '那行' },
-        { owner: '还好呢', assistant: '那就好' },
-      ],
-      moodWord: '还行',
-      affinityWord: '刚认识',
-      shareHooks: ['晚安宝宝'],
-    })
-    assert.match(text, /主人说过/)
-    assert.match(text, /要亲亲才能起床/)
-    assert.match(text, /我也回过/)
-    assert.match(text, /主动找主人提过：晚安宝宝/)
-    assert.doesNotMatch(text, /\|\|/)
-  })
-
-  it('detects owner sleep clock and mentions it', () => {
+  it('detects owner sleep clock', () => {
     const at = Date.parse('2026-11-04T15:41:00.000Z') // 23:41 CST
     const turns = [
       { at: Date.parse('2026-11-04T04:00:00.000Z'), owner: '早', assistant: '嗯' },
       { at, owner: '晚安我睡了', assistant: '晚安' },
     ]
     assert.equal(detectOwnerSleepAt(turns, 'Asia/Shanghai'), '23:41')
-    const text = craftDailyEntry({
-      day: '2026-11-04',
-      turns,
-      sleepAt: '23:41',
-      moodWord: '还行',
-      affinityWord: '刚认识',
-    })
-    assert.match(text, /23:41/)
-    assert.match(text, /主人大约 23:41 睡了/)
   })
 
   it('formats day transcript chronologically', () => {
@@ -153,16 +104,20 @@ describe('daily diary', () => {
     assert.match(t, /我：回1/)
   })
 
-  it('buildDiaryPrompt requires 主人 and sleep note', () => {
+  it('buildDiaryPrompt embeds persona and sleep note', () => {
     const { system, user } = buildDiaryPrompt({
       day: '2026-11-04',
       sleepAt: '23:40',
       transcript: '[10:00] 主人：你好',
+      personaClip: '软糯黏人，禁止括号旁白',
     })
     assert.match(system, /主人/)
     assert.match(system, /禁止用「他/)
+    assert.match(system, /软糯黏人/)
+    assert.match(system, /【人设】/)
     assert.match(user, /23:40/)
     assert.match(user, /必须写明/)
+    assert.ok(loadDiaryPersonaClip().includes('大肥鱼'))
   })
 
   it('ensureSleepMention appends when missing', () => {
@@ -211,6 +166,7 @@ describe('daily diary', () => {
       sleepAt: '23:41',
       moodWord: '还行',
       affinityWord: '刚认识',
+      personaClip: '甜宠',
     })
     assert.equal(r.source, 'dsh-llm')
     assert.match(r.text, /主人/)

@@ -1,7 +1,6 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseBusySignal, isBusy } from '../lib/core/busy-gate.js'
-import { craftDailyEntry } from '../lib/core/auto-diary.js'
 import {
   harvestInsideJokes,
   pickInsideJoke,
@@ -11,7 +10,7 @@ import {
 import { ensureShareLog } from '../lib/core/share-log.js'
 import { normalizeOwnerProfile } from '../lib/core/owner-profile.js'
 import { scoreMotives, pickForm } from '../lib/core/proactive-motive.js'
-import { buildDraftPrompt, criticDraft, templateLine } from '../lib/core/proactive-draft.js'
+import { buildDraftPrompt, criticDraft } from '../lib/core/proactive-draft.js'
 import { planProactiveTick } from '../lib/modules/proactive.js'
 import { buildWorldState } from '../lib/core/proactive-world.js'
 import { reactToOwnerText } from '../lib/modules/owner-react.js'
@@ -110,12 +109,6 @@ describe('relation layer soft', () => {
     assert.equal(criticDraft('你怎么了').ok, false)
   })
 
-  it('echo_mood template avoids 怎么了', () => {
-    const line = templateLine('echo_mood', { echoMoodTag: 'tired' }, { random: () => 0 })
-    assert.ok(line)
-    assert.doesNotMatch(line, /怎么了|怎么样/)
-  })
-
   it('planProactiveTick does not force miss while busy', () => {
     const noon = Date.parse('2026-10-28T04:30:00Z')
     const world = buildWorldState({
@@ -150,23 +143,6 @@ describe('relation layer soft', () => {
     })
     // miss should not be forced; either no fire or non-miss
     if (plan.fire) assert.notEqual(plan.motive, 'miss')
-  })
-
-  it('diary quiet/busy appends 忍住没烦你', () => {
-    const quiet = craftDailyEntry({
-      day: '2099-01-01',
-      turns: [],
-      moodWord: '还行',
-      quietDay: true,
-    })
-    assert.match(quiet, /今天忍住没烦主人/)
-    const withShare = craftDailyEntry({
-      day: '2099-01-01',
-      turns: [],
-      quietDay: true,
-      shareHooks: ['问了怕冷'],
-    })
-    assert.doesNotMatch(withShare, /忍住没烦/)
   })
 
   it('buildShareCandidates exposes insideJoke and fishLife', () => {
