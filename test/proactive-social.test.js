@@ -17,12 +17,13 @@ import {
 import { planProactiveTick } from '../lib/modules/proactive.js'
 
 describe('proactive social engine', () => {
-  it('hands near-due promises to hard alarm instead of soft', () => {
+  it('hands all promises to hard alarm (soft pad off)', () => {
     const now = Date.now()
     const near = { text: '五点半打卡', dueAt: now + 10 * 60 * 1000 }
-    const soon = { text: '八点喊我', dueAt: now + PROMISE_SOFT_HANDOFF_MS + 5 * 60 * 1000 }
+    const soon = { text: '八点喊我', dueAt: now + 40 * 60 * 1000 }
     assert.equal(pickUpcomingPromise([near], now), null)
-    assert.equal(pickUpcomingPromise([near, soon], now)?.text, '八点喊我')
+    assert.equal(pickUpcomingPromise([soon], now), null)
+    assert.equal(PROMISE_SOFT_HANDOFF_MS, 2.5 * 3600 * 1000)
   })
 
   it('detects open threads from owner deferrals', () => {
